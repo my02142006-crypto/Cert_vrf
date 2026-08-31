@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A2E;
+    --paper:#F5F0E3;
+    --paper-raised:#FBF8F0;
+    --brass:#9C7A3C;
+    --brass-dark:#7A5F2C;
+    --verified:#2F6B4F;
+    --invalid:#A63A2C;
+    --line:rgba(27,42,46,0.16);
+    --line-strong:rgba(27,42,46,0.32);
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:56px 24px 96px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:64px;
+  }
+
+  .seal{
+    width:38px;
+    height:38px;
+    border:1.5px solid var(--ink);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fraunces', serif;
+    font-size:17px;
+    flex-shrink:0;
+  }
+
+  .org-name{
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:0.01em;
+  }
+
+  .org-sub{
+    font-size:12.5px;
+    color:var(--brass-dark);
+    margin-top:1px;
+  }
+
+  /* ---------- Hero ---------- */
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(34px, 5vw, 46px);
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    margin:0 0 14px;
+    max-width:14ch;
+  }
+
+  .lede{
+    font-size:16.5px;
+    color:#3B4A4E;
+    max-width:48ch;
+    margin:0 0 36px;
+  }
+
+  .lede b{ color:var(--ink); font-weight:600; }
+
+  /* ---------- Search ---------- */
+  .search-panel{
+    background:var(--paper-raised);
+    border:1px solid var(--line-strong);
+    padding:26px;
+  }
+
+  .search-label{
+    font-size:13px;
+    color:#5A6B6F;
+    margin-bottom:10px;
+  }
+
+  .search-row{
+    display:flex;
+    gap:10px;
+  }
+
+  #cert-input{
+    flex:1;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    padding:13px 14px;
+    border:1px solid var(--line-strong);
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+  }
+
+  #cert-input:focus{
+    border-color:var(--brass);
+  }
+
+  #verify-btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    padding:13px 22px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  #verify-btn:hover{ background:#0F1A1D; }
+
+  .hint{
+    font-size:12.5px;
+    color:#7A8A8D;
+    margin-top:10px;
+  }
+
+  /* ---------- Result ---------- */
+  #result{
+    margin-top:36px;
+  }
+
+  .record{
+    border:1px solid var(--line-strong);
+    background:var(--paper-raised);
+    position:relative;
+    padding:32px 28px 26px;
+    animation:reveal 0.35s ease;
+  }
+
+  @keyframes reveal{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .status-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:24px;
+  }
+
+  .status-dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--verified);
+  }
+
+  .status-text{
+    font-size:14px;
+    font-weight:600;
+    color:var(--verified);
+  }
+
+  .cert-id-tag{
+    margin-left:auto;
+    font-size:12.5px;
+    color:#7A8A8D;
+  }
+
+  .field-row{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    padding:12px 0;
+    border-top:1px solid var(--line);
+  }
+
+  .field-row:first-of-type{ border-top:none; }
+
+  .field-label{
+    font-size:13px;
+    color:#5A6B6F;
+    flex-shrink:0;
+    width:150px;
+  }
+
+  .field-value{
+    font-size:15px;
+    text-align:right;
+    font-weight:500;
+  }
+
+  .record-name{
+    font-family:'Fraunces', serif;
+    font-size:24px;
+    font-weight:500;
+    margin:0 0 24px;
+  }
+
+  .print-btn{
+    margin-top:22px;
+    font-size:13px;
+    color:var(--brass-dark);
+    background:none;
+    border:none;
+    border-bottom:1px solid var(--brass-dark);
+    padding:0 0 2px;
+    cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+
+  /* Not found */
+  .not-found{
+    border:1px solid var(--line-strong);
+    background:var(--paper-raised);
+    padding:28px;
+    text-align:left;
+  }
+
+  .not-found .status-text{ color:var(--invalid); }
+  .not-found .status-dot{ background:var(--invalid); }
+
+  .not-found p{
+    font-size:14.5px;
+    color:#3B4A4E;
+    margin:14px 0 0;
+  }
+
+  footer{
+    margin-top:80px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:#8A9698;
+    display:flex;
+    justify-content:space-between;
+  }
+
+  @media print{
+    header, .search-panel, .hint, footer, .print-btn{ display:none; }
+    body{ background:#fff; }
+    .record{ border:1px solid #000; }
+  }
+
+  @media (max-width:520px){
+    .search-row{ flex-direction:column; }
+    .field-row{ flex-direction:column; gap:4px; }
+    .field-value{ text-align:left; }
+    .field-label{ width:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="seal">C</div>
+    <div>
+      <div class="org-name">Your Company Name</div>
+      <div class="org-sub">Certificate Registry</div>
+    </div>
+  </header>
+
+  <h1>Verify an internship certificate</h1>
+  <p class="lede">Enter the <b>certificate ID</b> printed on the certificate, or the intern's full name, to confirm it was issued by us and see the details on record.</p>
+
+  <div class="search-panel">
+    <div class="search-label">Certificate ID or name</div>
+    <div class="search-row">
+      <input type="text" id="cert-input" placeholder="e.g. INT-2026-001 or Jordan Blake" autocomplete="off">
+      <button id="verify-btn" onclick="verify()">Verify</button>
+    </div>
+    <div class="hint">Certificate IDs are case-insensitive and found at the bottom of the certificate document.</div>
+  </div>
+
+  <div id="result"></div>
+
+  <footer>
+    <span>Certificate Registry</span>
+    <span id="count-tag"></span>
+  </footer>
+
+</div>
+
+<script>
+  /* =========================================================================
+     EDIT THIS SECTION — one entry per certificate you've issued.
+     Add or remove entries freely (up to as many as you need).
+     Keep the "id" values unique — that's what people will search by.
+     ========================================================================= */
+  const CERTIFICATES = [
+    {
+      id: "INT-2026-001",
+      name: "Jordan Blake",
+      role: "Software Development Intern",
+      department: "Engineering",
+      startDate: "1 March 2026",
+      endDate: "31 May 2026",
+      issueDate: "3 June 2026",
+      issuedBy: "Your Company Name"
+    },
+    // Copy the block above and edit the values to add the next certificate:
+    // {
+    //   id: "INT-2026-002",
+    //   name: "Full Name",
+    //   role: "Role / Title",
+    //   department: "Department",
+    //   startDate: "Start date",
+    //   endDate: "End date",
+    //   issueDate: "Date certificate was issued",
+    //   issuedBy: "Your Company Name"
+    // },
+  ];
+  /* ========================================================================= */
+
+  document.getElementById('count-tag').textContent =
+    CERTIFICATES.length + (CERTIFICATES.length === 1 ? ' certificate on record' : ' certificates on record');
+
+  document.getElementById('cert-input').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') verify();
+  });
+
+  function verify(){
+    const query = document.getElementById('cert-input').value.trim().toLowerCase();
+    const resultEl = document.getElementById('result');
+
+    if(!query){
+      resultEl.innerHTML = '';
+      return;
+    }
+
+    const match = CERTIFICATES.find(c =>
+      c.id.toLowerCase() === query || c.name.toLowerCase() === query
+    );
+
+    if(match){
+      resultEl.innerHTML = `
+        <div class="record" id="printable-record">
+          <div class="status-row">
+            <div class="status-dot"></div>
+            <div class="status-text">Verified — genuine certificate</div>
+            <div class="cert-id-tag">${match.id}</div>
+          </div>
+          <h2 class="record-name">${match.name}</h2>
+          <div class="field-row"><div class="field-label">Role</div><div class="field-value">${match.role}</div></div>
+          <div class="field-row"><div class="field-label">Department</div><div class="field-value">${match.department}</div></div>
+          <div class="field-row"><div class="field-label">Duration</div><div class="field-value">${match.startDate} – ${match.endDate}</div></div>
+          <div class="field-row"><div class="field-label">Issue date</div><div class="field-value">${match.issueDate}</div></div>
+          <div class="field-row"><div class="field-label">Issued by</div><div class="field-value">${match.issuedBy}</div></div>
+          <button class="print-btn" onclick="window.print()">Print or save this record</button>
+        </div>
+      `;
+    } else {
+      resultEl.innerHTML = `
+        <div class="not-found">
+          <div class="status-row" style="margin-bottom:0;">
+            <div class="status-dot"></div>
+            <div class="status-text">No matching certificate</div>
+          </div>
+          <p>We couldn't find a record for "${document.getElementById('cert-input').value}". Double-check the certificate ID, or contact us directly if you believe this is an error.</p>
+        </div>
+      `;
+    }
+  }
+</script>
+
+</body>
+</html>
